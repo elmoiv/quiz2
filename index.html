@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Algorithmic Trading Quiz</title>
+    <style>
+        :root {
+            --primary: #6c5ce7;
+            --primary-dark: #5a4bd1;
+            --correct: #00b894;
+            --correct-bg: #e6f9f3;
+            --wrong: #d63031;
+            --wrong-bg: #fde8e8;
+            --bg: #f0f2f5;
+            --card: #ffffff;
+            --text: #2d3436;
+            --text-light: #636e72;
+            --border: #dfe6e9;
+            --shadow: 0 4px 24px rgba(0,0,0,0.08);
+            --radius: 12px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 24px 16px;
+        }
+
+        /* Header */
+        .quiz-header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .quiz-header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 4px;
+        }
+
+        .quiz-header p {
+            color: var(--text-light);
+            font-size: 15px;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            background: var(--border);
+            border-radius: 100px;
+            height: 10px;
+            margin-bottom: 8px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), #a29bfe);
+            border-radius: 100px;
+            transition: width 0.4s ease;
+        }
+
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            color: var(--text-light);
+            margin-bottom: 24px;
+        }
+
+        /* Card */
+        .quiz-card {
+            background: var(--card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 32px;
+            margin-bottom: 24px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .question-number {
+            display: inline-block;
+            background: var(--primary);
+            color: white;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 100px;
+            margin-bottom: 16px;
+        }
+
+        .question-text {
+            font-size: 18px;
+            font-weight: 600;
+            line-height: 1.5;
+            margin-bottom: 24px;
+        }
+
+        /* Options */
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            background: #fafbfc;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            padding: 14px 18px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 15px;
+            text-align: left;
+            width: 100%;
+            color: var(--text);
+        }
+
+        .option-btn:hover {
+            border-color: var(--primary);
+            background: #f3f0ff;
+        }
+
+        .option-btn.selected {
+            border-color: var(--primary);
+            background: #ede9ff;
+            font-weight: 600;
+        }
+
+        .option-letter {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: var(--border);
+            font-weight: 700;
+            font-size: 13px;
+            flex-shrink: 0;
+            transition: all 0.2s ease;
+        }
+
+        .option-btn.selected .option-letter {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Navigation */
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .btn {
+            padding: 12px 32px;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: var(--border);
+            color: var(--text);
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: #c8d6db;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+
+        /* Start Screen */
+        .start-screen {
+            text-align: center;
+            padding: 48px 32px;
+        }
+
+        .start-screen .icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+        }
+
+        .start-screen h2 {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .start-screen p {
+            color: var(--text-light);
+            margin-bottom: 24px;
+            line-height: 1.6;
+        }
+
+        .start-stats {
+            display: flex;
+            justify-content: center;
+            gap: 32px;
+            margin-bottom: 32px;
+        }
+
+        .start-stat {
+            text-align: center;
+        }
+
+        .start-stat .num {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .start-stat .label {
+            font-size: 13px;
+            color: var(--text-light);
+        }
+
+        /* Results */
+        .results-screen {
+            text-align: center;
+            padding: 32px;
+        }
+
+        .results-screen h2 {
+            font-size: 24px;
+            margin-bottom: 4px;
+        }
+
+        .results-screen .subtitle {
+            color: var(--text-light);
+            margin-bottom: 24px;
+        }
+
+        .score-circle {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 24px;
+            border: 6px solid;
+        }
+
+        .score-circle.great {
+            border-color: var(--correct);
+            background: var(--correct-bg);
+        }
+
+        .score-circle.ok {
+            border-color: #fdcb6e;
+            background: #fef9e7;
+        }
+
+        .score-circle.bad {
+            border-color: var(--wrong);
+            background: var(--wrong-bg);
+        }
+
+        .score-circle .score-num {
+            font-size: 36px;
+            font-weight: 800;
+        }
+
+        .score-circle .score-label {
+            font-size: 12px;
+            color: var(--text-light);
+        }
+
+        .results-stats {
+            display: flex;
+            justify-content: center;
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .result-stat {
+            padding: 12px 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .result-stat.correct-stat {
+            background: var(--correct-bg);
+        }
+
+        .result-stat.wrong-stat {
+            background: var(--wrong-bg);
+        }
+
+        .result-stat .rs-num {
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .result-stat .rs-label {
+            font-size: 12px;
+            color: var(--text-light);
+        }
+
+        /* Review Grid */
+        .review-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin: 32px 0 16px;
+            text-align: left;
+        }
+
+        .review-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            text-align: left;
+        }
+
+        .review-card {
+            border-radius: 10px;
+            padding: 18px 20px;
+            border-left: 5px solid;
+        }
+
+        .review-card.correct-card {
+            background: var(--correct-bg);
+            border-color: var(--correct);
+        }
+
+        .review-card.wrong-card {
+            background: var(--wrong-bg);
+            border-color: var(--wrong);
+        }
+
+        .review-card .rc-q {
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+
+        .review-card .rc-detail {
+            font-size: 13px;
+            color: var(--text-light);
+            line-height: 1.5;
+        }
+
+        .review-card .rc-detail span {
+            font-weight: 600;
+        }
+
+        .review-card .rc-detail .green { color: var(--correct); }
+        .review-card .rc-detail .red { color: var(--wrong); }
+
+        .badge {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 10px;
+            border-radius: 100px;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .badge.correct-badge {
+            background: var(--correct);
+            color: white;
+        }
+
+        .badge.wrong-badge {
+            background: var(--wrong);
+            color: white;
+        }
+
+        .btn-group-center {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 32px;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .quiz-card { padding: 20px; }
+            .question-text { font-size: 16px; }
+            .start-stats { gap: 16px; }
+            .results-stats { flex-direction: column; align-items: center; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="app"></div>
+
+    <script>
+    // ====================================================================
+    // QUESTION BANK — Module 4: Treat Your Backtest Like an Experiment
+    // Each question: { q: "...", options: ["A","B","C","D"], answer: 0-3 }
+    // ====================================================================
+    const QUESTION_BANK = [
+
+        // --- What is a Backtest? ---
+        {
+            q: "What is a backtest?",
+            options: [
+                "A simulation of past market dynamics to assess how a trading strategy might perform in the future",
+                "A live trading session used to measure real-time performance",
+                "A method of predicting future stock prices using AI",
+                "A regulatory requirement for professional fund managers"
+            ],
+            answer: 0
+        },
+        {
+            q: "According to the module, a backtest is more than just PnL. Which of the following is NOT listed as something a backtest measures?",
+            options: [
+                "Tax implications of each trade",
+                "Significance of the strategy",
+                "Sensitivity to parameter changes",
+                "Impact of commissions and slippage"
+            ],
+            answer: 0
+        },
+        {
+            q: "How does the module define the overall purpose of a backtest?",
+            options: [
+                "A framework to rigorously test the features of a strategy",
+                "A tool to guarantee future profits from past data",
+                "A method to eliminate all trading risk",
+                "A compliance tool for institutional investors only"
+            ],
+            answer: 0
+        },
+        {
+            q: "Which of the following best completes the statement: 'A backtest is a simulation of past market dynamics to assess how a trading strategy might perform ___.'",
+            options: [
+                "In the future",
+                "In the past",
+                "Under stress conditions only",
+                "With unlimited capital"
+            ],
+            answer: 0
+        },
+        {
+            q: "According to the module, which of the following IS part of what a backtest should measure?",
+            options: [
+                "Sensitivity to parameter changes",
+                "The social media sentiment of traders",
+                "The number of analysts covering a stock",
+                "Management fees of the fund"
+            ],
+            answer: 0
+        },
+
+        // --- Why Backtests Go Wrong ---
+        {
+            q: "What does the module say about most beginners and backtesting?",
+            options: [
+                "Most beginners get backtesting wrong and lose money",
+                "Most beginners naturally avoid overfitting",
+                "Most beginners start with walk forward optimization",
+                "Most beginners use VectorBT successfully"
+            ],
+            answer: 0
+        },
+        {
+            q: "In the module's thought exercise, the 'gods of trading' know a strategy randomly produces a positive PnL what percentage of the time?",
+            options: [
+                "50%",
+                "75%",
+                "25%",
+                "60%"
+            ],
+            answer: 0
+        },
+        {
+            q: "In the thought exercise, what does a trader do after getting negative backtest results?",
+            options: [
+                "Optimize the strategy until getting positive results",
+                "Abandon the strategy immediately",
+                "Switch to a different asset class",
+                "Report the results to a regulator"
+            ],
+            answer: 0
+        },
+        {
+            q: "What does the thought exercise in the module illustrate about repeated optimization?",
+            options: [
+                "It can make a fundamentally random strategy appear to have positive results",
+                "It always leads to better live trading performance",
+                "It eliminates survivorship bias",
+                "It proves the strategy has genuine statistical significance"
+            ],
+            answer: 0
+        },
+        {
+            q: "The histogram shown in the module's thought exercise compares the strategy's result (black bar) to what?",
+            options: [
+                "A distribution of randomly generated results",
+                "The S&P 500 benchmark returns",
+                "Results from other traders' strategies",
+                "Theoretical maximum returns"
+            ],
+            answer: 0
+        },
+
+        // --- Top 4 Biases ---
+        {
+            q: "How many top biases does the module identify that traders must avoid?",
+            options: [
+                "4",
+                "2",
+                "6",
+                "10"
+            ],
+            answer: 0
+        },
+        {
+            q: "What is survivorship bias?",
+            options: [
+                "Focusing on successful assets or strategies while ignoring those that failed, leading to overestimated performance",
+                "Using future information unknowingly during backtesting",
+                "Designing strategies overly tailored to historical data",
+                "Relying too heavily on initial price information when making trading decisions"
+            ],
+            answer: 0
+        },
+        {
+            q: "What is the recommended fix for survivorship bias?",
+            options: [
+                "Use complete datasets, including delisted assets",
+                "Run more backtests over a longer time period",
+                "Focus on large-cap stocks only",
+                "Apply walk forward optimization"
+            ],
+            answer: 0
+        },
+        {
+            q: "What is look ahead bias?",
+            options: [
+                "Using future information unknowingly during backtesting or strategy design, creating unrealistic results",
+                "Focusing only on assets that succeeded in the past",
+                "Designing a strategy too closely fitted to historical data",
+                "Relying on initial price levels for all future decisions"
+            ],
+            answer: 0
+        },
+        {
+            q: "What is the recommended fix for look ahead bias?",
+            options: [
+                "Ensure future data isn't accessed prematurely",
+                "Use complete datasets including delisted assets",
+                "Validate with out-of-sample and live data",
+                "Focus on evolving market conditions"
+            ],
+            answer: 0
+        },
+        {
+            q: "What is overfitting bias?",
+            options: [
+                "Designing strategies overly tailored to historical data, resulting in poor real-world performance",
+                "Relying too heavily on the first price seen in a dataset",
+                "Accidentally using data from a future time period",
+                "Ignoring failed strategies when evaluating a track record"
+            ],
+            answer: 0
+        },
+        {
+            q: "What is the recommended fix for overfitting bias?",
+            options: [
+                "Validate with out-of-sample and live data",
+                "Use complete datasets, including delisted assets",
+                "Ensure future data isn't accessed prematurely",
+                "Focus on evolving market conditions, not fixed points"
+            ],
+            answer: 0
+        },
+        {
+            q: "What is anchoring bias in trading?",
+            options: [
+                "Relying too heavily on initial information, such as a price level, when making trading decisions",
+                "Using future information unknowingly during backtesting",
+                "Focusing only on assets that survived and ignoring failures",
+                "Overfitting a strategy to historical data"
+            ],
+            answer: 0
+        },
+        {
+            q: "What is the recommended fix for anchoring bias?",
+            options: [
+                "Focus on evolving market conditions, not fixed points",
+                "Use complete datasets, including delisted assets",
+                "Ensure future data isn't accessed prematurely",
+                "Validate with out-of-sample and live data"
+            ],
+            answer: 0
+        },
+        {
+            q: "Which bias is listed as number 01 (first) in the module's ranking of top biases?",
+            options: [
+                "Survivorship Bias",
+                "Look Ahead Bias",
+                "Overfitting Bias",
+                "Anchoring Bias"
+            ],
+            answer: 0
+        },
+        {
+            q: "Which bias is listed as number 02 (second) in the module's ranking of top biases?",
+            options: [
+                "Look Ahead Bias",
+                "Survivorship Bias",
+                "Overfitting Bias",
+                "Anchoring Bias"
+            ],
+            answer: 0
+        },
+        {
+            q: "Which bias is listed as number 03 (third) in the module's ranking of top biases?",
+            options: [
+                "Overfitting Bias",
+                "Survivorship Bias",
+                "Look Ahead Bias",
+                "Anchoring Bias"
+            ],
+            answer: 0
+        },
+        {
+            q: "Which bias is listed as number 04 (fourth/last) in the module's ranking of top biases?",
+            options: [
+                "Anchoring Bias",
+                "Survivorship Bias",
+                "Look Ahead Bias",
+                "Overfitting Bias"
+            ],
+            answer: 0
+        },
+        {
+            q: "A trader builds a strategy by testing hundreds of parameter combinations on 10 years of historical data and picks the best one. Which bias is most likely affecting their results?",
+            options: [
+                "Overfitting Bias",
+                "Survivorship Bias",
+                "Look Ahead Bias",
+                "Anchoring Bias"
+            ],
+            answer: 0
+        },
+        {
+            q: "A trader backtests only stocks currently in the S&P 500, ignoring companies that were delisted or went bankrupt. Which bias is most likely affecting their results?",
+            options: [
+                "Survivorship Bias",
+                "Look Ahead Bias",
+                "Overfitting Bias",
+                "Anchoring Bias"
+            ],
+            answer: 0
+        },
+        {
+            q: "A trader's backtest accidentally uses next-day closing prices to generate today's trading signals. Which bias is this?",
+            options: [
+                "Look Ahead Bias",
+                "Survivorship Bias",
+                "Overfitting Bias",
+                "Anchoring Bias"
+            ],
+            answer: 0
+        },
+        {
+            q: "A trader refuses to sell a stock because the purchase price was $100 and they can't accept any price below that anchor. Which bias does this illustrate?",
+            options: [
+                "Anchoring Bias",
+                "Survivorship Bias",
+                "Look Ahead Bias",
+                "Overfitting Bias"
+            ],
+            answer: 0
+        },
+
+        // --- Walk Forward Optimization ---
+        {
+            q: "What is Walk Forward Optimization (WFO)?",
+            options: [
+                "A method of testing and optimizing a trading strategy by dividing historical data into sequential in-sample and out-of-sample periods",
+                "A method of trading live with incremental position sizes",
+                "A risk management technique that increases position size as profits grow",
+                "A technique for predicting future market prices"
+            ],
+            answer: 0
+        },
+        {
+            q: "According to the module, WFO is equivalent to which well-known machine learning technique?",
+            options: [
+                "Cross-fold validation",
+                "Gradient boosting",
+                "Principal component analysis",
+                "Neural network training"
+            ],
+            answer: 0
+        },
+        {
+            q: "What is WFO described as the state-of-the-art method for?",
+            options: [
+                "Reducing the risk of overfitting",
+                "Maximizing short-term returns",
+                "Eliminating all trading losses",
+                "Replacing live trading entirely"
+            ],
+            answer: 0
+        },
+        {
+            q: "In the WFO diagram shown in the module, what are the two types of periods each split contains?",
+            options: [
+                "Training and Test",
+                "Buy and Sell",
+                "Bullish and Bearish",
+                "Entry and Exit"
+            ],
+            answer: 0
+        },
+        {
+            q: "How many splits are shown in the WFO diagram in the module?",
+            options: [
+                "5",
+                "3",
+                "4",
+                "10"
+            ],
+            answer: 0
+        },
+        {
+            q: "In WFO, what is the 'in-sample' period used for?",
+            options: [
+                "Training and optimizing the strategy",
+                "Validating the strategy on unseen data",
+                "Running live trades",
+                "Calculating commissions"
+            ],
+            answer: 0
+        },
+        {
+            q: "In WFO, what is the 'out-of-sample' period used for?",
+            options: [
+                "Testing the strategy on data not used in optimization",
+                "Optimizing the strategy's parameters",
+                "Selecting assets to trade",
+                "Calculating the Sharpe ratio"
+            ],
+            answer: 0
+        },
+        {
+            q: "WFO directly addresses which of the top 4 biases identified in the module?",
+            options: [
+                "Overfitting Bias",
+                "Survivorship Bias",
+                "Look Ahead Bias",
+                "Anchoring Bias"
+            ],
+            answer: 0
+        },
+        {
+            q: "True or False: In WFO, all splits use exactly the same training data.",
+            options: [
+                "False — each split uses a different sequential segment of data",
+                "True — the same training data is reused for consistency",
+                "True — only the test period changes",
+                "False — WFO does not use training data at all"
+            ],
+            answer: 0
+        },
+
+        // --- VectorBT ---
+        {
+            q: "What type of backtesting engine is VectorBT described as?",
+            options: [
+                "A vector-based backtesting engine",
+                "An event-driven backtesting engine",
+                "A cloud-based backtesting service",
+                "A machine learning backtesting framework"
+            ],
+            answer: 0
+        },
+        {
+            q: "What is a key performance capability of VectorBT highlighted in the module?",
+            options: [
+                "It can run millions of simulations of a strategy in a few seconds",
+                "It can guarantee profitable strategies",
+                "It connects directly to live brokerage accounts",
+                "It requires no programming knowledge to use"
+            ],
+            answer: 0
+        },
+        {
+            q: "According to the module, what can VectorBT help a trader test for?",
+            options: [
+                "Statistical significance",
+                "Tax optimization",
+                "Social media sentiment",
+                "Regulatory compliance"
+            ],
+            answer: 0
+        },
+
+        // --- Statistical Significance ---
+        {
+            q: "The module asks the question: 'Is your strategy statistically significant?' What does this mean in the context of backtesting?",
+            options: [
+                "Whether the strategy's positive results are due to genuine edge rather than random chance",
+                "Whether the strategy trades a statistically large number of shares",
+                "Whether the strategy is used by a statistically significant number of traders",
+                "Whether the strategy has been approved by statistical regulators"
+            ],
+            answer: 0
+        },
+        {
+            q: "In the thought exercise histogram, what does the black bar represent?",
+            options: [
+                "The original strategy's result",
+                "The average of all random simulations",
+                "The benchmark (S&P 500) return",
+                "The theoretical maximum performance"
+            ],
+            answer: 0
+        },
+        {
+            q: "In the thought exercise histogram, what do the red bars represent?",
+            options: [
+                "Results from randomly generated strategies",
+                "Losing trades from the original strategy",
+                "Out-of-sample test results",
+                "Results after applying commissions and slippage"
+            ],
+            answer: 0
+        },
+        {
+            q: "If a strategy's result (black bar) falls in the middle of the distribution of random results (red bars), what does this suggest?",
+            options: [
+                "The strategy's performance is no better than random chance",
+                "The strategy has a highly significant edge",
+                "The strategy should be deployed immediately to live trading",
+                "The strategy has successfully avoided overfitting"
+            ],
+            answer: 0
+        },
+
+        // --- Framework Features ---
+        {
+            q: "According to the module, what should traders know about backtesting frameworks?",
+            options: [
+                "What framework features to look for",
+                "Which framework is the cheapest to use",
+                "How to avoid using any framework",
+                "Which framework requires the least coding"
+            ],
+            answer: 0
+        },
+        {
+            q: "Which of the following is listed as a goal of Module 4?",
+            options: [
+                "Get an introduction to VectorBT and see how to test for statistical significance",
+                "Learn how to connect to a live brokerage",
+                "Understand how to build a neural network for trading",
+                "Master options pricing models"
+            ],
+            answer: 0
+        },
+        {
+            q: "Which of the following is listed as a goal of Module 4?",
+            options: [
+                "Understand why we need backtests",
+                "Learn how to set up a brokerage account",
+                "Master candlestick chart analysis",
+                "Understand how to read a company's balance sheet"
+            ],
+            answer: 0
+        },
+
+        // --- Key Takeaways ---
+        {
+            q: "What is the core principle the module title promotes for conducting a backtest?",
+            options: [
+                "Treat a backtest like an experiment",
+                "Treat a backtest like a live trading session",
+                "Treat a backtest as a guarantee of future results",
+                "Treat a backtest as a marketing tool for investors"
+            ],
+            answer: 0
+        },
+        {
+            q: "According to the key takeaways, treating a backtest like an experiment ensures which of the following?",
+            options: [
+                "Objective evaluation, minimizing biases, and validating the strategy under controlled, repeatable conditions",
+                "Maximum profits in live trading",
+                "Guaranteed statistical significance of every strategy",
+                "Elimination of commissions and slippage"
+            ],
+            answer: 0
+        },
+        {
+            q: "The module states that many biases will destroy backtest results. How does it qualify this?",
+            options: [
+                "A few biases will destroy results the most quickly",
+                "All biases are equally damaging",
+                "Only look ahead bias is truly dangerous",
+                "Biases only matter for long-term strategies"
+            ],
+            answer: 0
+        },
+        {
+            q: "Which of the following best summarizes the module's key takeaway about WFO?",
+            options: [
+                "WFO is the best way we have to reduce the risk of overfitting",
+                "WFO guarantees a strategy will be profitable in live trading",
+                "WFO is only useful for high-frequency trading strategies",
+                "WFO replaces the need for out-of-sample testing"
+            ],
+            answer: 0
+        },
+        {
+            q: "According to the module, what is VectorBT?",
+            options: [
+                "A vector-based backtesting engine that can run millions of simulations of a strategy in a few seconds",
+                "A live trading platform for institutional investors",
+                "An event-driven framework that processes one trade at a time",
+                "A Python library for calculating technical indicators only"
+            ],
+            answer: 0
+        },
+        {
+            q: "The module is part of a course called 'Algorithmic Trading for Non-Professional Traders.' Which module number is 'Treat Your Backtest Like an Experiment'?",
+            options: [
+                "Module 4",
+                "Module 1",
+                "Module 3",
+                "Module 7"
+            ],
+            answer: 0
+        },
+        {
+            q: "Which company produced the educational materials for this module?",
+            options: [
+                "PyQuant News, LLC",
+                "QuantConnect",
+                "Alpaca Markets",
+                "Interactive Brokers"
+            ],
+            answer: 0
+        },
+        {
+            q: "According to the module, what is the impact of commissions and slippage in a backtest?",
+            options: [
+                "They are important factors that a backtest should account for beyond just PnL",
+                "They are irrelevant to the quality of the backtest",
+                "They only matter for high-frequency trading strategies",
+                "They are automatically handled by all backtesting frameworks"
+            ],
+            answer: 0
+        }
+
+    ];
+
+    // ====================================================================
+    // QUIZ CONFIGURATION — Change these to adjust the quiz
+    // ====================================================================
+    const QUIZ_CONFIG = {
+        title: "Algorithmic Trading for Non-Professional Traders",
+        subtitle: "Module 4 — Treat Your Backtest Like an Experiment",
+        questionsPerQuiz: 20,
+        passingPercent: 70
+    };
+
+    // ====================================================================
+    // QUIZ ENGINE — No need to modify below for new question sets
+    // ====================================================================
+    let currentQuiz = [];
+    let currentIndex = 0;
+    let userAnswers = [];
+
+    function shuffle(arr) {
+        const a = [...arr];
+        for (let i = a.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+    }
+
+    function startQuiz() {
+        currentQuiz = shuffle(QUESTION_BANK).slice(0, QUIZ_CONFIG.questionsPerQuiz);
+        currentIndex = 0;
+        userAnswers = new Array(currentQuiz.length).fill(null);
+        renderQuestion();
+    }
+
+    function renderStart() {
+        document.getElementById('app').innerHTML = `
+            <div class="quiz-header">
+                <h1>${QUIZ_CONFIG.title}</h1>
+                <p>${QUIZ_CONFIG.subtitle}</p>
+            </div>
+            <div class="quiz-card start-screen">
+                <div class="icon">🧪</div>
+                <h2>Ready to Test Your Knowledge?</h2>
+                <p>You'll be quizzed on ${QUIZ_CONFIG.questionsPerQuiz} randomly selected questions from a bank of ${QUESTION_BANK.length}. Each attempt gives you a different set in a different order.</p>
+                <div class="start-stats">
+                    <div class="start-stat">
+                        <div class="num">${QUIZ_CONFIG.questionsPerQuiz}</div>
+                        <div class="label">Questions</div>
+                    </div>
+                    <div class="start-stat">
+                        <div class="num">${QUESTION_BANK.length}</div>
+                        <div class="label">Question Bank</div>
+                    </div>
+                    <div class="start-stat">
+                        <div class="num">${QUIZ_CONFIG.passingPercent}%</div>
+                        <div class="label">To Pass</div>
+                    </div>
+                </div>
+                <button class="btn btn-primary" onclick="startQuiz()">Start Quiz →</button>
+            </div>
+        `;
+    }
+
+    function renderQuestion() {
+        const q = currentQuiz[currentIndex];
+        const progress = ((currentIndex) / currentQuiz.length) * 100;
+        const letters = ['A', 'B', 'C', 'D'];
+
+        let optionsHTML = q.options.map((opt, i) => `
+            <button class="option-btn ${userAnswers[currentIndex] === i ? 'selected' : ''}" onclick="selectOption(${i})">
+                <span class="option-letter">${letters[i]}</span>
+                <span>${opt}</span>
+            </button>
+        `).join('');
+
+        document.getElementById('app').innerHTML = `
+            <div class="quiz-header">
+                <h1>${QUIZ_CONFIG.title}</h1>
+            </div>
+            <div class="progress-container">
+                <div class="progress-bar" style="width: ${progress}%"></div>
+            </div>
+            <div class="progress-text">
+                <span>Question ${currentIndex + 1} of ${currentQuiz.length}</span>
+                <span>${Math.round(progress)}% Complete</span>
+            </div>
+            <div class="quiz-card" key="${currentIndex}">
+                <span class="question-number">Question ${currentIndex + 1}</span>
+                <div class="question-text">${q.q}</div>
+                <div class="options-list">
+                    ${optionsHTML}
+                </div>
+            </div>
+            <div class="nav-buttons">
+                <button class="btn btn-secondary" onclick="prevQuestion()" ${currentIndex === 0 ? 'disabled' : ''}>← Back</button>
+                ${currentIndex === currentQuiz.length - 1
+                    ? `<button class="btn btn-primary" onclick="submitQuiz()" ${userAnswers[currentIndex] === null ? 'disabled' : ''}>Submit Quiz</button>`
+                    : `<button class="btn btn-primary" onclick="nextQuestion()" ${userAnswers[currentIndex] === null ? 'disabled' : ''}>Next →</button>`
+                }
+            </div>
+        `;
+    }
+
+    function selectOption(i) {
+        userAnswers[currentIndex] = i;
+        renderQuestion();
+    }
+
+    function nextQuestion() {
+        if (currentIndex < currentQuiz.length - 1) {
+            currentIndex++;
+            renderQuestion();
+        }
+    }
+
+    function prevQuestion() {
+        if (currentIndex > 0) {
+            currentIndex--;
+            renderQuestion();
+        }
+    }
+
+    function submitQuiz() {
+        let correct = 0;
+        const results = currentQuiz.map((q, i) => {
+            const isCorrect = userAnswers[i] === q.answer;
+            if (isCorrect) correct++;
+            return { ...q, userAnswer: userAnswers[i], isCorrect, index: i };
+        });
+
+        const percent = Math.round((correct / currentQuiz.length) * 100);
+        const grade = percent >= 80 ? 'great' : percent >= QUIZ_CONFIG.passingPercent ? 'ok' : 'bad';
+        const letters = ['A', 'B', 'C', 'D'];
+
+        let reviewHTML = results.map((r, i) => {
+            const cls = r.isCorrect ? 'correct-card' : 'wrong-card';
+            const badge = r.isCorrect
+                ? '<span class="badge correct-badge">✓ Correct</span>'
+                : '<span class="badge wrong-badge">✗ Incorrect</span>';
+            const detail = r.isCorrect
+                ? `<span class="green">Your answer: ${letters[r.userAnswer]}. ${r.options[r.userAnswer]}</span>`
+                : `<span class="red">Your answer: ${letters[r.userAnswer]}. ${r.options[r.userAnswer]}</span><br><span class="green">Correct answer: ${letters[r.answer]}. ${r.options[r.answer]}</span>`;
+            return `
+                <div class="review-card ${cls}">
+                    ${badge}
+                    <div class="rc-q">${i + 1}. ${r.q}</div>
+                    <div class="rc-detail">${detail}</div>
+                </div>
+            `;
+        }).join('');
+
+        document.getElementById('app').innerHTML = `
+            <div class="quiz-header">
+                <h1>${QUIZ_CONFIG.title}</h1>
+            </div>
+            <div class="quiz-card results-screen">
+                <h2>${percent >= QUIZ_CONFIG.passingPercent ? '🎉 Congratulations!' : '📚 Keep Studying!'}</h2>
+                <p class="subtitle">${percent >= QUIZ_CONFIG.passingPercent ? 'You passed the quiz!' : `You need ${QUIZ_CONFIG.passingPercent}% to pass. Try again!`}</p>
+                <div class="score-circle ${grade}">
+                    <div class="score-num">${percent}%</div>
+                    <div class="score-label">Score</div>
+                </div>
+                <div class="results-stats">
+                    <div class="result-stat correct-stat">
+                        <div class="rs-num">${correct}</div>
+                        <div class="rs-label">Correct</div>
+                    </div>
+                    <div class="result-stat wrong-stat">
+                        <div class="rs-num">${currentQuiz.length - correct}</div>
+                        <div class="rs-label">Incorrect</div>
+                    </div>
+                </div>
+                <div class="btn-group-center">
+                    <button class="btn btn-primary" onclick="startQuiz()">Retry with New Questions</button>
+                    <button class="btn btn-secondary" onclick="renderStart()">Back to Home</button>
+                </div>
+            </div>
+            <div class="review-title">📋 Review Your Answers</div>
+            <div class="review-grid">
+                ${reviewHTML}
+            </div>
+            <div class="btn-group-center" style="margin-bottom: 48px;">
+                <button class="btn btn-primary" onclick="startQuiz()">Retry with New Questions</button>
+                <button class="btn btn-secondary" onclick="window.scrollTo({top:0,behavior:'smooth'})">Back to Top</button>
+            </div>
+        `;
+    }
+
+    // Initialize
+    renderStart();
+    </script>
+</body>
+</html>
